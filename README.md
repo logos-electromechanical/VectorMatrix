@@ -1,12 +1,38 @@
-# VectorMatrix
-An Arduino library for doing vector and matrix operations
+# JacobianMatrix
+An Arduino library for calculating Jacobians
 
-## Introduction
-The design brief for this library is vector and matrix library that implements the core operations (addition, multiplication, transposition, dot product, cross product, and inversion) for vectors and square matrices with the following properties:
+# Dependencies
 
--- All memory allocated on the stack
--- Minimum memory usage (i.e. ability to do operations like transposition and inversion in place) 
--- Agnostic about type, as long as it's numerical
--- Checking for bounds etc at compile time rather than run time. 
+This library depends on https://github.com/tomstewart89/BasicLinearAlgebra for matrix representation.
 
-In order to accomplish this, the Vector and Matrix types are templated. So, to declare a three dimensional vector, you declare it as ```Vector<double, 3>```, where ```double``` is the type of each element, and ```3``` is the number of elements in the vector. Similarly, ```Matrix<double, 3>``` declares a square 3x3 matrix where each element is a ```double```. This allows the library to use ```static_assert()``` to check that when you try to multiply two matrices or take the dot product of two vectors they are both the same size. Otherwise, we'd have to do something with return values or worse, throw exceptions. 
+# Introduction
+
+The design brief for this library is the calculation of Jacobians of systems of arbitrary equations. The equations are provided as an array of functions with the following signature:
+
+```
+template <typename T, int n, int m>
+T f(BLA::Matrix<n,1,T> x, BLA::Matrix<m,1,T> env)
+```
+
+Where ```x``` is a vector of values at which to calculate the Jacobian and ```env``` is an optional vector of values that ```f()``` may use for further internal definition.
+
+# Theory of Operation 
+
+This library computes the Jacobian using nth order numerical partial differentiation, where n must be an even number. This library computes the partial derivative of each function by approximating it with an nth order polynomial, which is trivial to differentiate. The test for this library only cover the n=2 case, but higher even orders should work without trouble. Note that static_assert is used to enforce this limitation -- if you attempt to set the order to anything other than a positive, non-zero even number, you will get a compilation error. 
+
+# Usage
+
+First, create a Jacobian object:
+
+```
+
+Jacobian<T, n, m> j(p);
+```
+
+Where 
+T is the desired type of elements (often float or double)
+n is the order of the Jacobian
+
+
+
+
